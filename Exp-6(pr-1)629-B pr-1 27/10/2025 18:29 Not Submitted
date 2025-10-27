@@ -1,0 +1,64 @@
+const express = require('express')
+const app = express()
+
+const logMiddleware = (req, res, next) => {
+  const time = new Date().toISOString()
+  console.log(`${req.method} ${req.url} - ${time}`)
+  next()
+}
+
+const authMiddleware = (req, res, next) => {
+  const authHeader = req.headers['authorization']
+  if (!authHeader || !authHeader.startsWith('Bearer '))
+    return res.status(401).json({ message: 'Authorization header missing or incorrect' })
+
+  const token = authHeader.split(' ')[1]
+  if (token !== 'mysecrettoken')
+    return res.status(403).json({ message: 'Invalid token' })
+
+  next()
+}
+
+app.use(logMiddleware)
+
+app.get('/public', (req, res) => {
+  res.send('This is a public route. No authentication required.')
+})
+
+app.get('/protected', authMiddleware, (req, res) => {
+  res.send('You have accessed a protected route with a valid Bearer token!')
+})
+
+app.listen(3000, () => console.log('Server running on port 3000'))
+const express = require('express')
+const app = express()
+
+const logMiddleware = (req, res, next) => {
+  const time = new Date().toISOString()
+  console.log(`${req.method} ${req.url} - ${time}`)
+  next()
+}
+
+const authMiddleware = (req, res, next) => {
+  const authHeader = req.headers['authorization']
+  if (!authHeader || !authHeader.startsWith('Bearer '))
+    return res.status(401).json({ message: 'Authorization header missing or incorrect' })
+
+  const token = authHeader.split(' ')[1]
+  if (token !== 'mysecrettoken')
+    return res.status(403).json({ message: 'Invalid token' })
+
+  next()
+}
+
+app.use(logMiddleware)
+
+app.get('/public', (req, res) => {
+  res.send('This is a public route. No authentication required.')
+})
+
+app.get('/protected', authMiddleware, (req, res) => {
+  res.send('You have accessed a protected route with a valid Bearer token!')
+})
+
+app.listen(3000, () => console.log('Server running on port 3000'))
